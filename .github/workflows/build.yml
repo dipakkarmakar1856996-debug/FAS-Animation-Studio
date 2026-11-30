@@ -1,0 +1,38 @@
+
+name: Build FAS Mod
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.6'
+
+      - name: Extract project
+        run: |
+          mkdir fas-source
+          unzip -q FAS-Fabric-1.20.1-Prototype.zip -d fas-source
+
+      - name: Build mod
+        run: |
+          cd fas-source/FAS-Fabric-1.20.1
+          gradle build
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FAS-Minecraft-Mod
+          path: fas-source/FAS-Fabric-1.20.1/build/libs/*.jar
+          
